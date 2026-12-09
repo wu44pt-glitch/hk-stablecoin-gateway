@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HK Stablecoin Gateway · Pre-Execution Compliance Workbench (v7.1)</title>
+  <title>HK Stablecoin Gateway · Pre-Execution Compliance Workbench (v7.3 Smooth Motion)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
 /* =====================================================================
- * HK Stablecoin Gateway — v7.1 Refined Single-Screen & Adaptive UX
- * Proportional rem scaling · Adaptive simulator height · Zero dead CSS
+ * HK Stablecoin Gateway — v7.3 120fps Butter-Smooth Motion Edition
+ * Zero-flicker in-place DOM/SVG patching · Spring physics · Sliding ink tabs
  * ===================================================================== */
 
 :root {
@@ -744,11 +744,23 @@ body {
   overflow: visible;
 }
 
-.underline-tabs { display: flex; align-items: center; gap: 1.5rem; border-bottom: 1px solid var(--border); padding-top: 0.25rem; flex-shrink: 0; }
-.u-tab-btn { border: none; background: transparent; font-family: inherit; font-size: 0.86rem; font-weight: 600; color: var(--ink-500); padding: 0.78rem 0 0.68rem; cursor: pointer; position: relative; }
+.underline-tabs { position: relative; display: flex; align-items: center; gap: 1.5rem; border-bottom: 1px solid var(--border); padding-top: 0.25rem; flex-shrink: 0; }
+.u-tab-btn { border: none; background: transparent; font-family: inherit; font-size: 0.86rem; font-weight: 600; color: var(--ink-500); padding: 0.78rem 0 0.68rem; cursor: pointer; position: relative; transition: color 0.18s ease; }
 .u-tab-btn:hover { color: var(--ink-900); }
 .u-tab-btn.active { color: var(--ink-900); }
 .u-tab-btn.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+.underline-tabs.has-ink .u-tab-btn.active::after { display: none; }
+.u-tab-ink {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
+  will-change: transform, width;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
 .u-tab-right { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--ink-400); }
 
 .detail-pane-body { display: none; flex: 1; min-height: 0; padding-top: 1.05rem; }
@@ -1075,11 +1087,11 @@ body {
 
 /* ==================== SLIDE-OVER DRAWER & TOAST ==================== */
 
-.drawer-root { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+.drawer-root { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
 .drawer-root.open { pointer-events: auto; opacity: 1; }
-.drawer-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(2px); }
-.drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(48rem, 92vw); background: var(--bg); box-shadow: -12px 0 36px rgba(15, 23, 42, 0.16); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.22s ease; }
-.drawer-root.open .drawer-panel { transform: translateX(0); }
+.drawer-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(48rem, 92vw); background: var(--bg); box-shadow: -14px 0 42px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; transform: translate3d(100%, 0, 0); will-change: transform; contain: layout style; transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+.drawer-root.open .drawer-panel { transform: translate3d(0, 0, 0); }
 
 .drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.88rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .drawer-title-group, .drawer-nav-group, .drawer-pager { display: flex; align-items: center; gap: 0.5rem; }
@@ -1116,6 +1128,303 @@ html.demo-xl .chain-status-pill { padding: 0.34rem 0.62rem; font-size: 0.74rem; 
   .eb-col:last-child { padding-left: 0; border-left: none; padding-top: 0.64rem; border-top: 1px solid var(--border); }
 }
 
+/* =====================================================================
+ * v7.2 EXECUTIVE MOTION SYSTEM (60fps GPU-friendly keyframes & micro-FX)
+ * ===================================================================== */
+
+/* 1. Breathing live indicators (Chain OK + Live What-If) */
+@keyframes liveBreath {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); transform: scale(1.12); }
+}
+
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+  50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+}
+
+.pulse-dot {
+  animation: liveBreath 2.4s ease-in-out infinite;
+}
+
+.pulse-dot.danger {
+  animation: dangerPulse 1.15s ease-in-out infinite;
+}
+
+.chain-status-pill.tampered {
+  animation: dangerPulse 1.4s ease-in-out infinite;
+}
+
+.live-whatif-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.live-beacon {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.5);
+  animation: beaconPing 2.2s ease-out infinite;
+}
+
+@keyframes beaconPing {
+  0% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(29, 78, 216, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0); }
+}
+
+/* 2. Workspace & Sub-tab Smooth Entrance (NEVER flickers on slider ticks!) */
+@keyframes screenFadeSlide {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.screen.active {
+  animation: screenFadeSlide 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.detail-pane-body.active.fx-tab-enter {
+  animation: screenFadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 3. Verdict Header Scan Beam & Semantic Shimmer on Commit / Re-Score */
+.verdict-card {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.28s ease;
+}
+
+@keyframes scanBeamSweep {
+  0% { transform: translateX(-100%); opacity: 0; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateX(220%); opacity: 0; }
+}
+
+.verdict-card.fx-scan::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #2563eb, #38bdf8, transparent);
+  animation: scanBeamSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes verdictGlowOk {
+  0% { background-color: #dcfce7; }
+  100% { background-color: #fafbfd; }
+}
+@keyframes verdictGlowWarn {
+  0% { background-color: #fef3c7; }
+  100% { background-color: #fafbfd; }
+}
+@keyframes verdictGlowDanger {
+  0% { background-color: #ffe4e6; }
+  100% { background-color: #fafbfd; }
+}
+@keyframes verdictGlowGate {
+  0% { background-color: #e0e7ff; }
+  100% { background-color: #fafbfd; }
+}
+
+.verdict-card.fx-flash.tone-ok { animation: verdictGlowOk 0.75s ease-out; }
+.verdict-card.fx-flash.tone-warn { animation: verdictGlowWarn 0.75s ease-out; }
+.verdict-card.fx-flash.tone-danger { animation: verdictGlowDanger 0.75s ease-out; }
+.verdict-card.fx-flash.tone-gate { animation: verdictGlowGate 0.75s ease-out; }
+
+/* 4. Butter-Smooth Factor Bar, Gauge & Curve Gliding (GPU Spring Easing) */
+.comp-seg {
+  will-change: width;
+  transition: width 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bar-fill {
+  will-change: width;
+  transition: width 0.26s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease;
+}
+
+.factor-row {
+  transition: opacity 0.22s ease;
+}
+
+/* Smooth GPU Glide for Active Curve Marker during Slider Drag */
+.curve-live-dot-g {
+  transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.curve-live-vline {
+  transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.whatif-slider::-webkit-slider-thumb {
+  will-change: transform;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease;
+}
+
+.whatif-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 2px 10px rgba(29, 78, 216, 0.34);
+}
+
+.whatif-slider::-webkit-slider-thumb:active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 6px rgba(29, 78, 216, 0.14);
+}
+
+/* 5. SVG Curve Live Radar Ripple + Step-Up Drop Draw-Down */
+@keyframes curveRipple {
+  0% { r: 4.8; opacity: 0.45; }
+  100% { r: 15; opacity: 0; }
+}
+
+.curve-ripple {
+  animation: curveRipple 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes dropLineDraw {
+  from { stroke-dashoffset: 120; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.curve-drop-line {
+  stroke-dasharray: 3 2.5;
+  animation: dropLineDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 6. Interactive Tactile Hover & Press Physics */
+.btn:not(:disabled) {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.3);
+}
+
+.kpi-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+
+.quick-chip {
+  transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.quick-chip:hover {
+  transform: translateY(-1px);
+}
+
+/* 7. Tamper Alert Shake & Glow */
+@keyframes tamperShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-5px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-3px); }
+  72% { transform: translateX(3px); }
+}
+
+.governance-status-box.tampered,
+.hash-row.is-tampered {
+  animation: tamperShake 0.42s ease-in-out;
+}
+
+/* 8. Workspace 3: Live Stream Counter Bump + Incoming Row Flash + Animated Benchmark Bars */
+@keyframes counterBump {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.ss-v.fx-bump {
+  display: inline-block;
+  animation: counterBump 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes streamRowPop {
+  0% { opacity: 0; transform: translate3d(0, -12px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.stream-row {
+  will-change: transform, opacity;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stream-row:not(.is-queued):hover {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+}
+
+.stream-row.fx-new {
+  animation: streamRowPop 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stream-row.fx-new-saved {
+  animation: streamRowPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-color: #6ee7b7;
+  background: #f0fdf9;
+}
+
+.stream-row.fx-new-caught {
+  animation: streamRowPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-color: #fcd34d;
+  background: #fffdf2;
+}
+
+.bc-fill {
+  will-change: width;
+  transition: width 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Donut SVG arc draw animation */
+@keyframes donutDraw {
+  from { stroke-opacity: 0.25; transform: rotate(-110deg); }
+  to { stroke-opacity: 1; transform: rotate(-90deg); }
+}
+
+.donut-arc {
+  transform-origin: 76px 76px;
+  transition: stroke-dasharray 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: donutDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Preset drawer smooth reveal */
+@keyframes drawerDrop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.preset-drawer {
+  animation: drawerDrop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1131,7 +1440,7 @@ html.demo-xl .chain-status-pill { padding: 0.34rem 0.62rem; font-size: 0.74rem; 
             </svg>
           </div>
           <div class="brand-copy">
-            <div class="brand-name">HK Stablecoin Gateway <span class="brand-ver">v7.1</span></div>
+            <div class="brand-name">HK Stablecoin Gateway <span class="brand-ver">v7.3</span></div>
             <div class="brand-sub" id="topbar-reg-sub">HKMA Cap. 656</div>
           </div>
         </div>
@@ -1224,7 +1533,7 @@ html.demo-xl .chain-status-pill { padding: 0.34rem 0.62rem; font-size: 0.74rem; 
                   <div class="form-group amount-group">
                     <div class="form-label">
                       <span>Amount <span class="label-unit">HKDG / USDC</span></span>
-                      <span class="live-whatif-tag" id="live-whatif-tag">Live What-If</span>
+                      <span class="live-whatif-tag" id="live-whatif-tag"><span class="live-beacon" aria-hidden="true"></span>Live What-If</span>
                     </div>
                     <div class="amount-input-wrap">
                       <span class="currency-prefix">$</span>
@@ -2424,11 +2733,10 @@ window.__GATEWAY_SNAPSHOT__ = {"customers":[{"customer_id":"CUST-0001","segment_
 </script>
   <script>
 /* =====================================================================
- * HK Stablecoin Gateway — v7.1 Interactive Workbench Controller
- *  - 3 clean workspaces: Live Simulator, Compliance Queue, Stress Test & Benchmark
- *  - Real-time 60fps What-If preview with async sequence guard (LIVE_PREVIEW_SEQ)
- *  - Layer 1 & Step-Up Re-Score visual semantics on Amount-to-Risk curve
- *  - Live Traffic & Attack Stream Replay + 2,100-tx Seed 5510 Empirical Benchmark
+ * HK Stablecoin Gateway — v7.3 120fps Butter-Smooth Motion Controller
+ *  - Zero-flicker in-place SVG curve gliding & Decision Sheet patching on drag
+ *  - RAF-coalesced slider input + continuous score interpolation
+ *  - Hardware-accelerated sliding sub-tab ink bar & single-row DOM stream prepend
  * ===================================================================== */
 
 const FACTOR_META = [
@@ -2579,6 +2887,69 @@ let LIVE_PREVIEW_TIMER = null;
 let LIVE_PREVIEW_SEQ = 0;
 let LAST_AUDIT_CHAIN = null;
 
+/* Motion State Cache for Smooth Cross-Render Transitions */
+let PREV_SIM_MOTION = { score: null, factorPcts: {}, segPcts: {} };
+let LIVE_SCORE_DISPLAYED = null;
+let LIVE_SLIDER_RAF = null;
+let PREV_STREAM_COUNTS = { total: -1, clear: -1, hold: -1, fp: -1 };
+let SCORE_ANIM_RAF = null;
+
+function animateScoreValue(el, fromVal, toVal, durationMs = 220) {
+  if (!el) return;
+  if (SCORE_ANIM_RAF) cancelAnimationFrame(SCORE_ANIM_RAF);
+  const startVal = fromVal !== null && fromVal !== undefined ? fromVal : LIVE_SCORE_DISPLAYED;
+  if (startVal === null || startVal === undefined || Math.abs(toVal - startVal) < 0.05) {
+    el.textContent = toVal.toFixed(1);
+    LIVE_SCORE_DISPLAYED = toVal;
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / durationMs);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const cur = startVal + (toVal - startVal) * eased;
+    LIVE_SCORE_DISPLAYED = cur;
+    el.textContent = cur.toFixed(1);
+    if (t < 1) {
+      SCORE_ANIM_RAF = requestAnimationFrame(step);
+    } else {
+      LIVE_SCORE_DISPLAYED = toVal;
+      el.textContent = toVal.toFixed(1);
+      SCORE_ANIM_RAF = null;
+    }
+  };
+  SCORE_ANIM_RAF = requestAnimationFrame(step);
+}
+
+function syncTabInk(tabsBar, instant = false) {
+  if (!tabsBar) return;
+  const ink = tabsBar.querySelector(".u-tab-ink");
+  const active = tabsBar.querySelector(".u-tab-btn.active");
+  if (!ink || !active) return;
+  if (instant) {
+    const prev = ink.style.transition;
+    ink.style.transition = "none";
+    ink.style.width = `${active.offsetWidth}px`;
+    ink.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    void ink.offsetWidth;
+    ink.style.transition = prev;
+  } else {
+    ink.style.width = `${active.offsetWidth}px`;
+    ink.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+  }
+}
+
+function triggerCounterBump(id, nextText, prevNum, nextNum) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = nextText;
+  if (prevNum >= 0 && nextNum !== prevNum) {
+    el.classList.remove("fx-bump");
+    void el.offsetWidth;
+    el.classList.add("fx-bump");
+  }
+}
+
 /* Workspace 3 State */
 let ACTIVE_WAVE = "mixed";
 let STREAM_RUNNING = false;
@@ -2670,18 +3041,20 @@ function buildSensitivityCurveHtml(ev, pCfg, curvePts) {
     : "";
 
   const pointOverlayHtml = showRescoreDrop
-    ? `<!-- Step-Up Re-Score Drop: Hollow Original -> Dashed Vertical -> Solid Re-Scored -->
-       <line x1="${curX.toFixed(1)}" y1="${origY.toFixed(1)}" x2="${curX.toFixed(1)}" y2="${curY.toFixed(1)}" stroke="${dotCol}" stroke-width="1.6" stroke-dasharray="3 2.5" />
+    ? `<!-- Step-Up Re-Score Drop: Hollow Original -> Animated Dashed Vertical -> Solid Re-Scored -->
+       <line class="curve-drop-line" x1="${curX.toFixed(1)}" y1="${origY.toFixed(1)}" x2="${curX.toFixed(1)}" y2="${curY.toFixed(1)}" stroke="${dotCol}" stroke-width="1.7" />
        <circle cx="${curX.toFixed(1)}" cy="${origY.toFixed(1)}" r="4.4" fill="#ffffff" stroke="#b45309" stroke-width="2" />
-       <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8.5" fill="${dotCol}" opacity="0.16" />
+       <circle class="curve-ripple" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="${dotCol}" />
        <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.6" fill="${dotCol}" stroke="#ffffff" stroke-width="2" />
        <text x="${(curX + lblDx).toFixed(1)}" y="${Math.max(padT + 11, origY - 7).toFixed(1)}" text-anchor="${lblAnchor}" font-size="9.2" font-weight="600" fill="#b45309" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">Initial ${origScore.toFixed(1)}</text>
        <text x="${(curX + lblDx).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="${lblAnchor}" font-size="10.2" font-weight="700" fill="${dotCol}" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">Re-Scored → ${curScore.toFixed(1)}</text>`
-    : `<!-- Current Live Point -->
-       <line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${curX.toFixed(1)}" y2="${padT + innerH}" stroke="${dotCol}" stroke-width="1.1" stroke-dasharray="2.5 2.5" opacity="0.55" />
-       <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8.5" fill="${dotCol}" opacity="0.16" />
-       <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.6" fill="${dotCol}" stroke="#ffffff" stroke-width="2" />
-       <text x="${(curX + lblDx).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="${lblAnchor}" font-size="10.5" font-weight="700" fill="${dotCol}" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">${fmtMoney(ev.amount)} → ${isGate ? "L1 BLOCKED" : curScore.toFixed(1)}</text>`;
+    : `<!-- Current Live Point with Zero-Flicker GPU Glide & Continuous Radar Pulse -->
+       <line class="curve-live-vline" data-role="curve-vline" x1="0" y1="${curY.toFixed(1)}" x2="0" y2="${padT + innerH}" stroke="${dotCol}" stroke-width="1.1" stroke-dasharray="2.5 2.5" opacity="0.55" style="transform:translateX(${curX.toFixed(1)}px)" />
+       <g class="curve-live-dot-g" data-role="curve-dot-g" style="transform:translate(${curX.toFixed(1)}px, ${curY.toFixed(1)}px)">
+         <circle class="curve-ripple" data-role="curve-ripple" cx="0" cy="0" r="5" fill="${dotCol}" />
+         <circle data-role="curve-dot" cx="0" cy="0" r="4.6" fill="${dotCol}" stroke="#ffffff" stroke-width="2" />
+         <text data-role="curve-lbl" x="${lblDx}" y="${(lblY - curY).toFixed(1)}" text-anchor="${lblAnchor}" font-size="10.5" font-weight="700" fill="${dotCol}" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">${fmtMoney(ev.amount)} → ${isGate ? "L1 BLOCKED" : curScore.toFixed(1)}</text>
+       </g>`;
 
   return `
     <div class="curve-box">
@@ -2689,7 +3062,7 @@ function buildSensitivityCurveHtml(ev, pCfg, curvePts) {
         <span class="curve-title">Amount-to-Risk Curve (${escapeHtml(ev.sender_id)})</span>
         <span class="curve-hint">Click chart to jump amount</span>
       </div>
-      <svg class="curve-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" data-role="risk-curve-svg" data-padl="${padL}" data-padr="${padR}" data-w="${W}">
+      <svg class="curve-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" data-role="risk-curve-svg" data-padl="${padL}" data-padr="${padR}" data-w="${W}" data-curve-key="${escapeHtml(CURVE_CACHE.key)}" data-is-gate="${isGate ? "1" : "0"}" data-has-rescore="${showRescoreDrop ? "1" : "0"}">
         <!-- Band zones -->
         <rect x="${padL}" y="${padT}" width="${innerW}" height="${(yHigh - padT).toFixed(1)}" fill="rgba(159, 18, 57, 0.05)" />
         <rect x="${padL}" y="${yHigh.toFixed(1)}" width="${innerW}" height="${(yLow - yHigh).toFixed(1)}" fill="rgba(180, 83, 9, 0.065)" />
@@ -2736,6 +3109,53 @@ function buildSensitivityCurveHtml(ev, pCfg, curvePts) {
 function renderLeftSensitivityCurve(ev, pCfg, curvePts) {
   const mount = document.getElementById("left-curve-mount");
   if (!mount) return;
+
+  const isGate = Number(ev.layer1_exception) === 1;
+  const hasRescore = ev.rescore_value !== null && ev.rescore_value !== undefined;
+  const origScore = Number(ev.risk_score);
+  const curScore = hasRescore ? Number(ev.rescore_value) : origScore;
+  const showRescoreDrop = !isGate && hasRescore && Math.abs(curScore - origScore) > 0.05;
+
+  // Fast 120fps In-Place GPU Glide when same curve & no rescore/L1 mode change!
+  const existingSvg = mount.querySelector("[data-role='risk-curve-svg']");
+  if (
+    existingSvg &&
+    !showRescoreDrop &&
+    existingSvg.dataset.curveKey === CURVE_CACHE.key &&
+    existingSvg.dataset.isGate === (isGate ? "1" : "0") &&
+    existingSvg.dataset.hasRescore === "0"
+  ) {
+    const W = 440, H = 188, padL = 32, padR = 14, padT = 16, padB = 26;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+    const curX = padL + (amountToSlider(Number(ev.amount)) / 1000) * innerW;
+    const curY = padT + (1 - Math.max(0, Math.min(100, curScore)) / 100) * innerH;
+    const dotCol = isGate ? "#4338ca" : curScore >= pCfg.theta_high ? "#9f1239" : curScore >= pCfg.theta_low ? "#b45309" : "#0f766e";
+    const lblAnchor = curX > W - 155 ? "end" : "start";
+    const lblDx = curX > W - 155 ? -10 : 10;
+    const lblY = Math.max(padT + (isGate ? 28 : 13), curY - 10);
+
+    const vline = existingSvg.querySelector("[data-role='curve-vline']");
+    const dotG = existingSvg.querySelector("[data-role='curve-dot-g']");
+    const ripple = existingSvg.querySelector("[data-role='curve-ripple']");
+    const dot = existingSvg.querySelector("[data-role='curve-dot']");
+    const lbl = existingSvg.querySelector("[data-role='curve-lbl']");
+    if (dotG && vline && dot && lbl) {
+      vline.setAttribute("y1", curY.toFixed(1));
+      vline.setAttribute("stroke", dotCol);
+      vline.style.transform = `translateX(${curX.toFixed(1)}px)`;
+      dotG.style.transform = `translate(${curX.toFixed(1)}px, ${curY.toFixed(1)}px)`;
+      if (ripple) ripple.setAttribute("fill", dotCol);
+      dot.setAttribute("fill", dotCol);
+      lbl.setAttribute("x", String(lblDx));
+      lbl.setAttribute("y", (lblY - curY).toFixed(1));
+      lbl.setAttribute("text-anchor", lblAnchor);
+      lbl.setAttribute("fill", dotCol);
+      lbl.textContent = `${fmtMoney(ev.amount)} → ${isGate ? "L1 BLOCKED" : curScore.toFixed(1)}`;
+      return;
+    }
+  }
+
   mount.innerHTML = buildSensitivityCurveHtml(ev, pCfg, curvePts);
   const curveSvg = mount.querySelector("[data-role='risk-curve-svg']");
   if (curveSvg) {
@@ -3174,10 +3594,11 @@ async function runLivePreview(overridePayload) {
 }
 
 function scheduleLivePreview() {
-  clearTimeout(LIVE_PREVIEW_TIMER);
-  LIVE_PREVIEW_TIMER = setTimeout(() => {
+  if (LIVE_SLIDER_RAF) return;
+  LIVE_SLIDER_RAF = requestAnimationFrame(() => {
+    LIVE_SLIDER_RAF = null;
     runLivePreview();
-  }, 24);
+  });
 }
 
 /* ==================== UNIFIED DECISION & AUDIT DETAIL RENDERER ==================== */
@@ -3473,7 +3894,7 @@ function buildPreviewActionNoticeHtml(ev) {
   `;
 }
 
-function renderDetailPanel(mountEl, data, mode, curvePts = null) {
+function renderDetailPanel(mountEl, data, mode, curvePts = null, fxOpts = {}) {
   const ev = data.evaluation;
   const base = data.baseline_comparison;
   const burstTrail = data.burst_trail || [];
@@ -3498,12 +3919,15 @@ function renderDetailPanel(mountEl, data, mode, curvePts = null) {
     `
     : `<div class="verdict-metrics-grid"><div class="vm-tile"><span class="vm-k">Masked CDD Ref</span><strong class="vm-v mono">${escapeHtml(ev.masked_cdd_ref)}</strong></div></div>`;
 
-  // Stacked 0-100 Gauge Track
+  // Stacked 0-100 Gauge Track (morphs smoothly from previous widths in Simulator)
   let sumPts = 0;
+  const nextSegPcts = {};
   const segHtml = FACTOR_META.map((fm) => {
     const pts = Math.max(0, Number((ev.factor_contributions && ev.factor_contributions[fm.key]) || 0));
     sumPts += pts;
-    return `<div class="comp-seg" title="${escapeHtml(fm.label)}: +${pts.toFixed(2)} pts" style="width:${pts}%; background:${fm.color};"></div>`;
+    nextSegPcts[fm.key] = pts;
+    const startW = mode === "simulator" && PREV_SIM_MOTION.segPcts[fm.key] !== undefined ? PREV_SIM_MOTION.segPcts[fm.key] : 0;
+    return `<div class="comp-seg" data-seg-key="${fm.key}" data-target-w="${pts.toFixed(2)}%" title="${escapeHtml(fm.label)}: +${pts.toFixed(2)} pts" style="width:${startW}%; background:${fm.color};"></div>`;
   }).join("");
 
   const weights = pCfg.weights || { f_cdd: 0.08, f_wallet: 0.22, f_amt: 0.26, f_freq: 0.26, f_recip: 0.18 };
@@ -3512,26 +3936,29 @@ function renderDetailPanel(mountEl, data, mode, curvePts = null) {
     (a, b) => Number(ev.factor_contributions[b.key] || 0) - Number(ev.factor_contributions[a.key] || 0)
   );
 
+  const nextFactorPcts = {};
   const factorRowsHtml = sortedFactors
     .map((fm) => {
       const pts = Number((ev.factor_contributions && ev.factor_contributions[fm.key]) || 0);
       const fVal = Number((ev.factor_values && ev.factor_values[fm.key]) || 0);
       const maxPts = 100.0 * (Number(weights[fm.key] || 0) / weightSum);
       const pctOfMax = maxPts > 0 ? Math.min(100, Math.max(0, (pts / maxPts) * 100)) : 0;
+      nextFactorPcts[fm.key] = pctOfMax;
+      const startPct = mode === "simulator" && PREV_SIM_MOTION.factorPcts[fm.key] !== undefined ? PREV_SIM_MOTION.factorPcts[fm.key] : 0;
       const isZero = pts < 0.01;
       const barCol = pts >= 14 ? "#be123c" : pts >= 6 ? "#1d4ed8" : "#64748b";
       return `
-        <div class="factor-row${isZero ? " is-zero" : ""}">
+        <div class="factor-row${isZero ? " is-zero" : ""}" data-factor-key="${fm.key}">
           <div class="factor-head">
             <div class="factor-name-wrap">
               <span class="factor-dot" style="background:${fm.color};" title="Matches segment color in 0–100 gauge bar"></span>
               <span>${escapeHtml(fm.label)}</span>
-              <span class="factor-norm tabular">(f = ${fVal.toFixed(2)})</span>
+              <span class="factor-norm tabular" data-role="f-norm">(f = ${fVal.toFixed(2)})</span>
             </div>
-            <span class="factor-pts tabular">+${pts.toFixed(2)} <span class="factor-max">/ ${maxPts.toFixed(1)}</span></span>
+            <span class="factor-pts tabular" data-role="f-pts">+${pts.toFixed(2)} <span class="factor-max">/ ${maxPts.toFixed(1)}</span></span>
           </div>
           <div class="bar-track">
-            <div class="bar-fill" style="width:${pctOfMax.toFixed(1)}%; background:${barCol};"></div>
+            <div class="bar-fill" data-role="f-fill" data-target-w="${pctOfMax.toFixed(1)}%" style="width:${startPct.toFixed(1)}%; background:${barCol};"></div>
           </div>
         </div>
       `;
@@ -3652,7 +4079,7 @@ function renderDetailPanel(mountEl, data, mode, curvePts = null) {
     : `
       <div class="verdict-score-box tabular">
         <div class="verdict-score">
-          ${hasRescore && Number(ev.rescore_value) !== Number(ev.risk_score) ? `<span class="verdict-score-prev">${Number(ev.risk_score).toFixed(1)}</span>` : ""}${displayScore.toFixed(1)}<span class="verdict-score-denom">/100</span>
+          ${hasRescore && Number(ev.rescore_value) !== Number(ev.risk_score) ? `<span class="verdict-score-prev">${Number(ev.risk_score).toFixed(1)}</span>` : ""}<span data-role="score-num">${displayScore.toFixed(1)}</span><span class="verdict-score-denom">/100</span>
         </div>
         <div class="verdict-score-sub">Risk Score</div>
       </div>
@@ -3662,13 +4089,139 @@ function renderDetailPanel(mountEl, data, mode, curvePts = null) {
     renderLeftSensitivityCurve(ev, pCfg, curvePts);
   }
 
+  // Zero-Flicker 120fps In-Place DOM Patch during Live Preview Slider Drag!
+  const existingSheet = mode === "simulator" ? mountEl.querySelector(".decision-sheet") : null;
+  const hasDockNow = Boolean(actionDockHtml || burstHtml);
+  const canPatchInPlace =
+    Boolean(existingSheet) &&
+    isPreview &&
+    !fxOpts.scan &&
+    !fxOpts.flash &&
+    activeTab === "factors" &&
+    existingSheet.dataset.isPreview === "1" &&
+    existingSheet.dataset.hasDock === (hasDockNow ? "1" : "0") &&
+    existingSheet.dataset.isL1 === (isL1Override ? "1" : "0") &&
+    existingSheet.dataset.burstLen === String(burstTrail.length);
+
+  if (canPatchInPlace) {
+    const vCard = existingSheet.querySelector(".verdict-card");
+    if (vCard) vCard.className = `verdict-card tone-${v.tone}`;
+    const kickerEl = existingSheet.querySelector(".verdict-kicker");
+    if (kickerEl) kickerEl.textContent = v.kicker;
+    const settleEl = existingSheet.querySelector(".v-settle-txt");
+    if (settleEl) settleEl.textContent = ev.settled ? "Settled" : "Held Pre-Execution";
+    const titleEl = existingSheet.querySelector(".verdict-title");
+    if (titleEl) titleEl.textContent = v.title;
+    const txRow = existingSheet.querySelector(".verdict-tx-row");
+    if (txRow) {
+      txRow.innerHTML = `<strong class="mono">${escapeHtml(ev.tx_id)}</strong><span>&middot;</span><strong>${fmtMoney(ev.amount)}</strong><span>&rarr;</span><code class="mono">${escapeHtml(ev.recipient_wallet_id)}</code><span class="baseline-delta-pill ${cmpClass}">${escapeHtml(deltaPillText)}</span>`;
+    }
+    const ctxGrid = existingSheet.querySelector(".verdict-metrics-grid");
+    if (ctxGrid && cs) {
+      const vals = ctxGrid.querySelectorAll(".vm-v");
+      if (vals.length === 4) {
+        vals[0].textContent = fmtMoney(cs.hist_typical_amt);
+        vals[1].textContent = String(cs.z_amt);
+        vals[2].textContent = String(cs.tx_count_24h_incl_current);
+        vals[3].textContent = String(cs.prior_recipient_interactions);
+      }
+    }
+    if (isL1Override) {
+      const struck = existingSheet.querySelector(".score-struck");
+      if (struck) struck.textContent = displayScore.toFixed(1);
+    } else {
+      const scoreEl = existingSheet.querySelector("[data-role='score-num']");
+      animateScoreValue(scoreEl, LIVE_SCORE_DISPLAYED, displayScore, 150);
+    }
+    const rightLbl = existingSheet.querySelector(".u-tab-right");
+    if (rightLbl) rightLbl.textContent = `Exact Sum ${sumPts.toFixed(2)} / 100`;
+
+    // Smoothly patch top gauge segments & 5 factor rows in-place (preserving DOM node identity!)
+    FACTOR_META.forEach((fm) => {
+      const seg = existingSheet.querySelector(`.comp-seg[data-seg-key="${fm.key}"]`);
+      const pts = Math.max(0, Number((ev.factor_contributions && ev.factor_contributions[fm.key]) || 0));
+      if (seg) seg.style.width = `${pts.toFixed(2)}%`;
+
+      const row = existingSheet.querySelector(`.factor-row[data-factor-key="${fm.key}"]`);
+      if (row) {
+        const fVal = Number((ev.factor_values && ev.factor_values[fm.key]) || 0);
+        const maxPts = 100.0 * (Number(weights[fm.key] || 0) / weightSum);
+        const pctOfMax = maxPts > 0 ? Math.min(100, Math.max(0, (pts / maxPts) * 100)) : 0;
+        const barCol = pts >= 14 ? "#be123c" : pts >= 6 ? "#1d4ed8" : "#64748b";
+        row.classList.toggle("is-zero", pts < 0.01);
+        const fNorm = row.querySelector("[data-role='f-norm']");
+        if (fNorm) fNorm.textContent = `(f = ${fVal.toFixed(2)})`;
+        const fPts = row.querySelector("[data-role='f-pts']");
+        if (fPts) fPts.innerHTML = `+${pts.toFixed(2)} <span class="factor-max">/ ${maxPts.toFixed(1)}</span>`;
+        const fill = row.querySelector("[data-role='f-fill']");
+        if (fill) {
+          fill.style.width = `${pctOfMax.toFixed(1)}%`;
+          fill.style.background = barCol;
+        }
+      }
+    });
+
+    // Patch editorial brief in-place
+    const briefHost = existingSheet.querySelector("[data-pane='factors'] .editorial-brief");
+    if (briefHost) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = buildRiskAdvisoryHtml(ev, pCfg, sortedFactors, false).trim();
+      if (tmp.firstElementChild) briefHost.replaceWith(tmp.firstElementChild);
+    }
+
+    // Keep Tab 2 & Tab 3 fresh if user clicks over after dragging
+    const paneBase = existingSheet.querySelector("[data-pane='baseline']");
+    if (paneBase) {
+      paneBase.innerHTML = `
+          <div class="compare-grid">
+            <div class="compare-box proposed-box">
+              <div class="compare-label">Proposed Multi-Factor Gateway</div>
+              <div class="compare-val"><span class="badge ${statusBadgeClass(ev.current_status)}">${escapeHtml(statusPretty(ev.current_status))}</span></div>
+              <div class="compare-sub tabular">Score ${displayScore.toFixed(1)} / 100 &middot; Past-only context</div>
+            </div>
+            <div class="compare-box">
+              <div class="compare-label">Fixed-Rule Baseline</div>
+              <div class="compare-val"><span class="badge-baseline-ref"><span class="base-ref-dot" style="background:${statusDotColor(base.decision)};"></span>${escapeHtml(statusPretty(base.decision))}</span></div>
+              <div class="compare-sub tabular">Static &ge; $${Number(base.tau_amt).toLocaleString()} or &ge; ${base.tau_freq_24h} tx / 24h</div>
+            </div>
+          </div>
+          <div class="compare-verdict ${cmpClass}">${escapeHtml(cmpText)}</div>
+          <div class="sub-section-title">Pre-Execution Decision Path</div>
+          ${buildDecisionPathHtml(ev, pCfg)}
+          ${buildPolicyPillarsHtml(pCfg)}`;
+    }
+    const paneAudit = existingSheet.querySelector("[data-pane='audit']");
+    if (paneAudit) {
+      paneAudit.innerHTML = `
+          <div class="meta-grid-2">
+            <div class="meta-kv"><span class="meta-k">Sender / Masked CDD</span><span class="meta-v"><strong>${escapeHtml(ev.sender_id)}</strong> &middot; <code class="mono">${escapeHtml(ev.masked_cdd_ref)}</code></span></div>
+            <div class="meta-kv"><span class="meta-k">Layer 1 Gate</span><span class="meta-v">${layer1MetaHtml}</span></div>
+            <div class="meta-kv"><span class="meta-k">Initial &rarr; Re-Score</span><span class="meta-v tabular"><strong>${Number(ev.risk_score).toFixed(2)}</strong> &rarr; ${hasRescore ? `<strong>${Number(ev.rescore_value).toFixed(2)}</strong>` : `N/A`}</span></div>
+            <div class="meta-kv"><span class="meta-k">Evaluated (UTC)</span><span class="meta-v mono">${escapeHtml(ev.evaluated_at)}</span></div>
+          </div>
+          <div class="engine-rationale-box">
+            <div class="engine-rationale-k">Deterministic Engine Audit Rationale (Verbatim)</div>
+            <div class="engine-rationale-v">${escapeHtml(ev.rationale)}</div>
+          </div>
+          <div class="crypto-card">
+            <div class="hash-row"><div class="hash-label"><span>Previous Hash</span></div><div class="hash-val">${escapeHtml(ev.prev_hash || "GENESIS")}</div></div>
+            <div class="hash-row"><div class="hash-label"><span>Current Record SHA-256</span></div><div class="hash-val">${escapeHtml(ev.record_hash || "—")}</div></div>
+          </div>
+          ${timelineHtml}`;
+    }
+
+    PREV_SIM_MOTION = { score: displayScore, factorPcts: nextFactorPcts, segPcts: nextSegPcts };
+    return;
+  }
+
   const dockSectionHtml =
     actionDockHtml || burstHtml
       ? `<div class="sheet-dock-wrap">${actionDockHtml}${burstHtml}</div>`
       : "";
 
+  const fxClasses = `${fxOpts.scan ? " fx-scan" : ""}${fxOpts.flash ? " fx-flash" : ""}`;
   const innerContentHtml = `
-      <div class="verdict-card tone-${v.tone}">
+      <div class="verdict-card tone-${v.tone}${fxClasses}">
         <div class="verdict-top">
           <div class="verdict-left">
             <div class="verdict-status-line">
@@ -3696,10 +4249,11 @@ function renderDetailPanel(mountEl, data, mode, curvePts = null) {
       ${isDrawerMode ? `${actionDockHtml}${burstHtml}` : dockSectionHtml}
 
       <div class="detail-workspace-body">
-        <div class="underline-tabs" role="tablist">
+        <div class="underline-tabs has-ink" role="tablist">
           <button type="button" class="u-tab-btn${activeTab === "factors" ? " active" : ""}" data-detail-tab="factors">Risk Breakdown</button>
           <button type="button" class="u-tab-btn${activeTab === "baseline" ? " active" : ""}" data-detail-tab="baseline">Baseline &amp; Path</button>
           <button type="button" class="u-tab-btn${activeTab === "audit" ? " active" : ""}" data-detail-tab="audit">Audit &amp; SHA-256</button>
+          <span class="u-tab-ink" aria-hidden="true"></span>
           <span class="u-tab-right tabular">${activeTab === "factors" ? `Exact Sum ${sumPts.toFixed(2)} / 100` : activeTab === "baseline" ? `Baseline: ${escapeHtml(statusPretty(base.decision))}` : ev.log_id ? `Log #${ev.log_id}` : "Preview"}</span>
         </div>
 
@@ -3780,22 +4334,57 @@ function renderDetailPanel(mountEl, data, mode, curvePts = null) {
 
   mountEl.innerHTML = isDrawerMode
     ? `<div class="detail-cockpit is-drawer">${innerContentHtml}</div>`
-    : `<div class="detail-cockpit"><div class="card decision-sheet">${innerContentHtml}</div></div>`;
+    : `<div class="detail-cockpit"><div class="card decision-sheet" data-is-preview="${isPreview ? "1" : "0"}" data-has-dock="${hasDockNow ? "1" : "0"}" data-is-l1="${isL1Override ? "1" : "0"}" data-burst-len="${burstTrail.length}">${innerContentHtml}</div></div>`;
 
-  // Sub-tabs
-  const tabMetaMap = {
-    factors: `Exact Sum ${sumPts.toFixed(2)} / 100`,
-    baseline: `Baseline: ${statusPretty(base.decision)}`,
-    audit: ev.log_id ? `Log #${ev.log_id}` : "Preview",
-  };
+  // Position sliding underline ink bar immediately & smoothly morph factor bars + score
+  const tabsBar = mountEl.querySelector(".underline-tabs");
+  requestAnimationFrame(() => {
+    syncTabInk(tabsBar, true);
+    requestAnimationFrame(() => {
+      mountEl.querySelectorAll("[data-target-w]").forEach((bar) => {
+        bar.style.width = bar.dataset.targetW;
+      });
+    });
+  });
+  if (mode === "simulator") {
+    const scoreEl = mountEl.querySelector("[data-role='score-num']");
+    if (scoreEl && !isL1Override) {
+      const fromScore = fxOpts.fromScore !== undefined ? fxOpts.fromScore : LIVE_SCORE_DISPLAYED;
+      animateScoreValue(scoreEl, fromScore, displayScore, fxOpts.fromScore !== undefined ? 460 : 220);
+    }
+    PREV_SIM_MOTION = { score: displayScore, factorPcts: nextFactorPcts, segPcts: nextSegPcts };
+  }
+
+  // Sub-tabs with sliding ink bar & click-only fade reveal
   mountEl.querySelectorAll("[data-detail-tab]").forEach((b) => {
     b.addEventListener("click", () => {
       const tabKey = b.dataset.detailTab;
       DETAIL_TAB_STATE[mode] = tabKey;
       mountEl.querySelectorAll("[data-detail-tab]").forEach((x) => x.classList.toggle("active", x.dataset.detailTab === tabKey));
-      mountEl.querySelectorAll("[data-pane]").forEach((p) => p.classList.toggle("active", p.dataset.pane === tabKey));
+      syncTabInk(tabsBar);
+      mountEl.querySelectorAll("[data-pane]").forEach((p) => {
+        const isAct = p.dataset.pane === tabKey;
+        p.classList.toggle("active", isAct);
+        p.classList.remove("fx-tab-enter");
+        if (isAct) {
+          void p.offsetWidth;
+          p.classList.add("fx-tab-enter");
+        }
+      });
+      const curEv = (mode === "simulator" && SIM_CURRENT_DATA ? SIM_CURRENT_DATA.evaluation : ev);
+      const curBase = (mode === "simulator" && SIM_CURRENT_DATA ? SIM_CURRENT_DATA.baseline_comparison : base);
+      const liveSum = FACTOR_META.reduce((acc, f) => acc + Math.max(0, Number((curEv.factor_contributions && curEv.factor_contributions[f.key]) || 0)), 0);
       const rightLbl = mountEl.querySelector(".u-tab-right");
-      if (rightLbl && tabMetaMap[tabKey]) rightLbl.textContent = tabMetaMap[tabKey];
+      if (rightLbl) {
+        rightLbl.textContent =
+          tabKey === "factors"
+            ? `Exact Sum ${liveSum.toFixed(2)} / 100`
+            : tabKey === "baseline"
+            ? `Baseline: ${statusPretty(curBase.decision)}`
+            : curEv.log_id
+            ? `Log #${curEv.log_id}`
+            : "Preview";
+      }
     });
   });
 
@@ -3900,7 +4489,7 @@ async function submitPaymentRequest() {
     SIM_CURRENT_DATA = out;
     CURVE_CACHE.key = "";
     const curvePts = await getSensitivityCurvePoints(senderId, recipId, burstCount);
-    renderDetailPanel(document.getElementById("sim-result-mount"), out, "simulator", curvePts);
+    renderDetailPanel(document.getElementById("sim-result-mount"), out, "simulator", curvePts, { scan: true, flash: true });
     await refreshOptionsPreserveSelection();
     await refreshGlobalStatus();
     showBanner(`Committed ${out.evaluation.tx_id} to SHA-256 ledger (${statusPretty(out.evaluation.current_status)})`);
@@ -3915,16 +4504,18 @@ async function syncCaseViewsAfterMutation(updatedPayload, mode) {
   await loadQueue();
 
   const txId = updatedPayload.evaluation.tx_id;
+  const ev = updatedPayload.evaluation;
+  const fromScore = ev.rescore_value !== null && ev.rescore_value !== undefined ? Number(ev.risk_score) : undefined;
   CURVE_CACHE.key = "";
   if (mode === "simulator" || (SIM_CURRENT_DATA && SIM_CURRENT_DATA.evaluation.tx_id === txId)) {
     SIM_CURRENT_DATA = updatedPayload;
-    const curvePts = await getSensitivityCurvePoints(updatedPayload.evaluation.sender_id, updatedPayload.evaluation.recipient_wallet_id, 1);
-    renderDetailPanel(document.getElementById("sim-result-mount"), updatedPayload, "simulator", curvePts);
+    const curvePts = await getSensitivityCurvePoints(ev.sender_id, ev.recipient_wallet_id, 1);
+    renderDetailPanel(document.getElementById("sim-result-mount"), updatedPayload, "simulator", curvePts, { scan: true, flash: true, fromScore });
   }
   if (mode === "drawer" || (DRAWER_CURRENT_DATA && DRAWER_CURRENT_DATA.evaluation.tx_id === txId)) {
     DRAWER_CURRENT_DATA = updatedPayload;
-    updateDrawerHeader(updatedPayload.evaluation);
-    renderDetailPanel(document.getElementById("drawer-result-mount"), updatedPayload, "drawer");
+    updateDrawerHeader(ev);
+    renderDetailPanel(document.getElementById("drawer-result-mount"), updatedPayload, "drawer", null, { scan: true, flash: true });
   }
 }
 
@@ -4016,7 +4607,7 @@ function renderStatusDonut(breakdown, total) {
     .filter((b) => b.count > 0)
     .map((b) => {
       const len = (b.count / safeTotal) * circ;
-      const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${b.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" />`;
+      const seg = `<circle class="donut-arc" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${b.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" />`;
       offset += len;
       return seg;
     })
@@ -4208,10 +4799,49 @@ function updateStreamScoreboard() {
     else held++;
     if (gwClear && baseHold) fpSaved++;
   });
-  document.getElementById("ss-total").textContent = `${STREAM_ITEMS.length} / ${targetLen}`;
-  document.getElementById("ss-gw-clear").textContent = String(cleared);
-  document.getElementById("ss-gw-hold").textContent = String(held);
-  document.getElementById("ss-fp-saved").textContent = String(fpSaved);
+  triggerCounterBump("ss-total", `${STREAM_ITEMS.length} / ${targetLen}`, PREV_STREAM_COUNTS.total, STREAM_ITEMS.length);
+  triggerCounterBump("ss-gw-clear", String(cleared), PREV_STREAM_COUNTS.clear, cleared);
+  triggerCounterBump("ss-gw-hold", String(held), PREV_STREAM_COUNTS.hold, held);
+  triggerCounterBump("ss-fp-saved", String(fpSaved), PREV_STREAM_COUNTS.fp, fpSaved);
+  PREV_STREAM_COUNTS = { total: STREAM_ITEMS.length, clear: cleared, hold: held, fp: fpSaved };
+}
+
+function buildStreamRowElement(it, isFresh) {
+  const ev = it.ev;
+  const gwAlert = ev.current_status !== "APPROVED";
+  const baseAlert = String(it.baseDecision) !== "APPROVED";
+  let vsCls = "match", vsLbl = "Matches Fixed Rule";
+  if (!gwAlert && baseAlert) {
+    vsCls = "saved";
+    vsLbl = "Fixed Rule FP Saved ✓";
+  } else if (gwAlert && !baseAlert) {
+    vsCls = "caught";
+    vsLbl = "Fixed Rule Missed → Caught!";
+  }
+  const scoreTxt = Number(ev.layer1_exception) === 1 ? "BLOCKED (L1)" : `Score ${Number(ev.risk_score).toFixed(1)}`;
+  const fxRowCls = isFresh
+    ? (vsCls === "saved" ? " fx-new-saved" : vsCls === "caught" ? " fx-new-caught" : " fx-new")
+    : "";
+  const div = document.createElement("div");
+  div.className = `stream-row${fxRowCls}`;
+  div.dataset.streamTx = ev.tx_id;
+  div.innerHTML = `
+    <div>
+      <div class="stream-row-top tabular">
+        <strong class="mono">${escapeHtml(ev.tx_id)}</strong>
+        <span>&middot;</span>
+        <strong>${fmtMoney(ev.amount)}</strong>
+        <span class="stream-row-tag">${escapeHtml(it.label)}</span>
+      </div>
+      <div class="stream-row-sub tabular">${escapeHtml(ev.sender_id)} &rarr; <span class="mono">${escapeHtml(ev.recipient_wallet_id)}</span> &middot; ${scoreTxt}</div>
+    </div>
+    <div class="stream-row-right">
+      <span class="badge ${statusBadgeClass(ev.current_status)}">${escapeHtml(statusPretty(ev.current_status))}</span>
+      <span class="stream-vs-tag ${vsCls}">${vsLbl}</span>
+    </div>
+  `;
+  div.addEventListener("click", () => openCaseDrawer(ev.tx_id, false));
+  return div;
 }
 
 function renderStreamFeed() {
@@ -4244,41 +4874,8 @@ function renderStreamFeed() {
       .join("");
     return;
   }
-  feed.innerHTML = STREAM_ITEMS.map((it) => {
-    const ev = it.ev;
-    const gwAlert = ev.current_status !== "APPROVED";
-    const baseAlert = String(it.baseDecision) !== "APPROVED";
-    let vsCls = "match", vsLbl = "Matches Fixed Rule";
-    if (!gwAlert && baseAlert) {
-      vsCls = "saved";
-      vsLbl = "Fixed Rule FP Saved ✓";
-    } else if (gwAlert && !baseAlert) {
-      vsCls = "caught";
-      vsLbl = "Fixed Rule Missed → Caught!";
-    }
-    const scoreTxt = Number(ev.layer1_exception) === 1 ? "BLOCKED (L1)" : `Score ${Number(ev.risk_score).toFixed(1)}`;
-    return `
-      <div class="stream-row" data-stream-tx="${escapeHtml(ev.tx_id)}">
-        <div>
-          <div class="stream-row-top tabular">
-            <strong class="mono">${escapeHtml(ev.tx_id)}</strong>
-            <span>&middot;</span>
-            <strong>${fmtMoney(ev.amount)}</strong>
-            <span class="stream-row-tag">${escapeHtml(it.label)}</span>
-          </div>
-          <div class="stream-row-sub tabular">${escapeHtml(ev.sender_id)} &rarr; <span class="mono">${escapeHtml(ev.recipient_wallet_id)}</span> &middot; ${scoreTxt}</div>
-        </div>
-        <div class="stream-row-right">
-          <span class="badge ${statusBadgeClass(ev.current_status)}">${escapeHtml(statusPretty(ev.current_status))}</span>
-          <span class="stream-vs-tag ${vsCls}">${vsLbl}</span>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  feed.querySelectorAll("[data-stream-tx]").forEach((row) => {
-    row.addEventListener("click", () => openCaseDrawer(row.dataset.streamTx, false));
-  });
+  feed.innerHTML = "";
+  STREAM_ITEMS.forEach((it) => feed.appendChild(buildStreamRowElement(it, false)));
 }
 
 async function runLiveStream() {
@@ -4293,8 +4890,10 @@ async function runLiveStream() {
   STREAM_RUNNING = true;
   STREAM_STOP_FLAG = false;
   STREAM_ITEMS = [];
+  PREV_STREAM_COUNTS = { total: 0, clear: 0, hold: 0, fp: 0 };
   updateStreamScoreboard();
-  renderStreamFeed();
+  const feed = document.getElementById("stream-feed");
+  feed.innerHTML = "";
 
   const playBtn = document.getElementById("stream-play-btn");
   const playLbl = document.getElementById("stream-play-label");
@@ -4318,17 +4917,19 @@ async function runLiveStream() {
       });
       if (res.ok) {
         const out = await res.json();
-        STREAM_ITEMS.unshift({
+        const entry = {
           label: item.label,
           ev: out.evaluation,
           baseDecision: out.baseline_comparison.decision,
-        });
+        };
+        STREAM_ITEMS.unshift(entry);
         updateStreamScoreboard();
-        renderStreamFeed();
+        // Smooth single-row DOM prepend (zero full-list rebuild jitter!)
+        feed.insertBefore(buildStreamRowElement(entry, true), feed.firstChild);
         await refreshGlobalStatus();
       }
       if (i < queue.length - 1 && !STREAM_STOP_FLAG) {
-        await new Promise((r) => setTimeout(r, 420));
+        await new Promise((r) => setTimeout(r, 380));
       }
     }
     await refreshOptionsPreserveSelection();
@@ -4342,6 +4943,19 @@ async function runLiveStream() {
     playBtn.classList.remove("btn-rose");
     playBtn.classList.add("btn-primary");
   }
+}
+
+function animateBenchmarkBars(mount) {
+  const fills = mount.querySelectorAll(".bc-fill[data-target-w]");
+  if (!fills.length) return;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      fills.forEach((el, idx) => {
+        el.style.transitionDelay = `${Math.min(idx * 24, 320)}ms`;
+        el.style.width = el.dataset.targetW;
+      });
+    });
+  });
 }
 
 function renderBenchmarkPanel() {
@@ -4387,7 +5001,7 @@ function renderBenchmarkPanel() {
                   (r) => `
                 <div class="bc-bar-row tabular">
                   <span class="bc-bar-lbl${r.prop ? " is-prop" : ""}">${escapeHtml(r.lbl)}</span>
-                  <div class="bc-track"><div class="bc-fill ${r.cls}" style="width:${Math.min(100, r.pct)}%;"></div></div>
+                  <div class="bc-track"><div class="bc-fill ${r.cls}" data-target-w="${Math.min(100, r.pct)}%" style="width:0%;"></div></div>
                   <span class="bc-val">${r.val.toFixed(1)}%</span>
                 </div>`
                 )
@@ -4415,6 +5029,7 @@ function renderBenchmarkPanel() {
         renderBenchmarkPanel();
       });
     });
+    animateBenchmarkBars(mount);
     return;
   }
 
@@ -4433,12 +5048,12 @@ function renderBenchmarkPanel() {
             <div class="bc-bars">
               <div class="bc-bar-row tabular">
                 <span class="bc-bar-lbl is-prop">Proposed Gateway</span>
-                <div class="bc-track"><div class="bc-fill ${s.goodLower ? "prop-ok" : "prop"}" style="width:${s.prop}%;"></div></div>
+                <div class="bc-track"><div class="bc-fill ${s.goodLower ? "prop-ok" : "prop"}" data-target-w="${s.prop}%" style="width:0%;"></div></div>
                 <span class="bc-val">${s.prop.toFixed(1)}%</span>
               </div>
               <div class="bc-bar-row tabular">
                 <span class="bc-bar-lbl">Fixed Rule ($4,050)</span>
-                <div class="bc-track"><div class="bc-fill base" style="width:${s.base}%;"></div></div>
+                <div class="bc-track"><div class="bc-fill base" data-target-w="${s.base}%" style="width:0%;"></div></div>
                 <span class="bc-val">${s.base.toFixed(1)}%</span>
               </div>
             </div>
@@ -4447,6 +5062,7 @@ function renderBenchmarkPanel() {
           .join("")}
       </div>
     `;
+    animateBenchmarkBars(mount);
     return;
   }
 
@@ -4578,6 +5194,7 @@ async function resetDemo() {
   renderSenderDropdown(APP_OPTIONS.presets[0] ? APP_OPTIONS.presets[0].sender_id : null);
   renderWalletDropdown(APP_OPTIONS.presets[0] ? APP_OPTIONS.presets[0].recipient_wallet_id : null);
 
+  await refreshGlobalStatus();
   if (APP_OPTIONS.presets.length > 0) {
     loadPresetIntoForm(APP_OPTIONS.presets[0]);
   }
@@ -4604,6 +5221,17 @@ async function initApp() {
 
   document.getElementById("presentation-toggle").addEventListener("click", () => {
     setPresentationXL(!document.documentElement.classList.contains("demo-xl"));
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".underline-tabs").forEach((bar) => syncTabInk(bar, true));
+    });
+  });
+  let resizeInkRaf = 0;
+  window.addEventListener("resize", () => {
+    if (resizeInkRaf) return;
+    resizeInkRaf = requestAnimationFrame(() => {
+      resizeInkRaf = 0;
+      document.querySelectorAll(".underline-tabs").forEach((bar) => syncTabInk(bar, true));
+    });
   });
   document.getElementById("reset-demo-btn").addEventListener("click", resetDemo);
 
@@ -4629,6 +5257,7 @@ async function initApp() {
   renderWalletDropdown();
   renderScenarioSwitcher();
 
+  await refreshGlobalStatus();
   if (APP_OPTIONS.presets.length > 0) {
     loadPresetIntoForm(APP_OPTIONS.presets[0]);
   }
@@ -4793,7 +5422,6 @@ async function initApp() {
     }
   });
 
-  await refreshGlobalStatus();
   renderBenchmarkPanel();
   updateStreamScoreboard();
   renderStreamFeed();
